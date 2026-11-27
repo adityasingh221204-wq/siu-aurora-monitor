@@ -1,0 +1,46 @@
+# Render blueprint: one always-on web service (API + worker + PWA) and one
+# managed PostgreSQL instance. The web process must be "always on" — a
+# serverless/scale-to-zero host would stop the monitoring worker.
+services:
+  - type: web
+    name: siu-result-monitor
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: siu-monitor-db
+          property: connectionString
+      - key: APP_ORIGIN
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: SETUP_TOKEN
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: MONITOR_ENABLED
+        value: "true"
+      - key: MONITOR_INTERVAL_SECONDS
+        value: "300"
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+
+databases:
+  - name: siu-monitor-db
+    databaseName: siu_monitor
+    user: siu
+    plan: basic-256mb

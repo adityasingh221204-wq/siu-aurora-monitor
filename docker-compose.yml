@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: siu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-env}
+      POSTGRES_DB: siu_monitor
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U siu -d siu_monitor']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://siu:${POSTGRES_PASSWORD:-change-me-in-env}@db:5432/siu_monitor
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8000}
+      ALLOWED_ORIGINS: ${APP_ORIGIN:-http://localhost:8000}
+      SECRET_KEY: ${SECRET_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      SETUP_TOKEN: ${SETUP_TOKEN}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      MONITOR_ENABLED: 'true'
+      MONITOR_INTERVAL_SECONDS: '300'
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:owner@example.com}
+      DOCUMENT_STORAGE_DIR: /app/backend/storage/documents
+    ports:
+      - '8000:8000'
+    volumes:
+      - documents:/app/backend/storage
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8000/api/health || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  db_data:
+  documents:
