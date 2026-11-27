@@ -97,3 +97,22 @@ paused. Audit rows are retained (they contain no personal data) so the deletion 
 4. **Portal data accuracy.** The app faithfully reproduces what the portal returns; it cannot verify
    the university's own numbers.
 5. **No secrets in this repository.** If you fork it, never commit your `.env`.
+
+## 10. Dependency audit status
+
+`npm audit --omit=dev` after the React Router upgrade (6.30.6):
+
+```
+4 moderate severity vulnerabilities
+@react-three/drei 9.85.0 - 9.120.8  Depends on vulnerable versions of uuid
+```
+
+- The previous **high-severity** React Router open-redirect advisories were fixed by upgrading
+  `react-router-dom` to the patched 6.30.6 release.
+- The remaining moderate advisory is transitive (`drei → uuid`, missing buffer bounds check in
+  uuid v3/v5/v6 when a `buf` argument is supplied). It is not reachable from this application: the
+  affected API is not used by the components here, and the code runs in the browser, not in a
+  server-side uuid consumer. Resolving it requires a breaking major upgrade of the 3D library stack;
+  it is tracked rather than forced.
+- Python dependencies are pinned in `backend/requirements.txt`. Run `pip-audit -r requirements.txt`
+  after any upgrade to re-check advisories.
