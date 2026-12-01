@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, notifications, results, student, system, ws
+from app.api import auth, notifications, release, results, student, system, ws
 from app.config import settings
 from app.db import Base, check_database, engine
 from app.logging_conf import configure_logging, get_logger
@@ -92,6 +92,7 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(auth.router)
+    app.include_router(release.router)
     app.include_router(student.router)
     app.include_router(results.router)
     app.include_router(notifications.router)

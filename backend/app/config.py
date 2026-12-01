@@ -94,6 +94,13 @@ class Settings(BaseSettings):
     document_storage_dir: str = "./storage/documents"
     max_document_bytes: int = 10 * 1024 * 1024
 
+    # --- Android app release --------------------------------------------------
+    # Directory that holds a signed APK (if one has been built). When the file is
+    # absent the download endpoint reports that honestly instead of serving a
+    # placeholder, and the web app falls back to PWA installation.
+    app_release_dir: str = "./storage/releases"
+    app_release_apk_name: str = "siu-result-monitor.apk"
+
     # --- Notifications --------------------------------------------------------
     vapid_public_key: str = ""
     vapid_private_key: str = ""

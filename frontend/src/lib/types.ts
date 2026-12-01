@@ -29,6 +29,22 @@ export interface UserView {
   last_login_at: string | null
 }
 
+export interface AppReleaseInfo {
+  android: {
+    file_name: string
+    size_bytes: number
+    sha256: string
+    published_at: string
+    download_url: string
+  } | null
+  pwa: {
+    available: boolean
+    manifest: string
+    display_mode: string
+  }
+  note: string | null
+}
+
 export interface AuthStatus {
   initialized: boolean
   authenticated: boolean

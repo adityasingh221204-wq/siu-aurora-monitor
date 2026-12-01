@@ -1,9 +1,10 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import AppShell from '@/components/AppShell'
 import { BootScreen } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import DashboardPage from '@/pages/DashboardPage'
 import HistoryPage from '@/pages/HistoryPage'
+import LandingPage from '@/pages/LandingPage'
 import LoginPage from '@/pages/LoginPage'
 import NotificationsPage from '@/pages/NotificationsPage'
 import ResultPage from '@/pages/ResultPage'
@@ -17,12 +18,25 @@ export default function App() {
   if (loading) return <BootScreen />
   if (!status) return <BootScreen />
   if (!status.initialized) return <SetupPage />
-  if (!status.authenticated) return <LoginPage />
+
+  const authenticated = status.authenticated
 
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+    <Routes>
+      <Route path="/" element={authenticated ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
+      <Route path="/login" element={authenticated ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
+
+      <Route
+        element={
+          authenticated ? (
+            <AppShell>
+              <Outlet />
+            </AppShell>
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      >
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/result" element={<ResultPage />} />
         <Route path="/history" element={<HistoryPage />} />
@@ -30,7 +44,7 @@ export default function App() {
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/system" element={<SystemPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </AppShell>
+      </Route>
+    </Routes>
   )
 }

@@ -1,4 +1,5 @@
 import type {
+  AppReleaseInfo,
   AuthStatus,
   CheckResponse,
   ConfigResponse,
@@ -142,6 +143,11 @@ export const api = {
       }),
     test: () => request<{ sent: number; devices: number }>('/api/notifications/push/test', { method: 'POST' }),
   },
+  app: {
+    release: () => request<AppReleaseInfo>('/api/app/release'),
+  },
+  health: () =>
+    request<{ status: string; database: boolean; version: string; time: string }>('/api/health'),
   system: {
     status: () => request<SystemStatus>('/api/system/status'),
     history: (kind: 'all' | 'checks' | 'transitions' | 'audit' = 'all') =>
