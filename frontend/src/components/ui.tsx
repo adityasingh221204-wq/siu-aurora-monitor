@@ -9,9 +9,9 @@ export function BootScreen() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-5">
       <div className="relative">
-        <div className="absolute inset-0 animate-breathe rounded-full bg-violet-500/30 blur-2xl" />
-        <div className="relative grid h-16 w-16 place-items-center rounded-2xl border border-violet-400/30 bg-violet-500/10">
-          <ShieldCheck className="h-7 w-7 text-violet-300" />
+        <div className="absolute inset-0 animate-breathe rounded-full bg-bloom-500/35 blur-2xl" />
+        <div className="relative grid h-16 w-16 place-items-center rounded-2xl border border-bloom-400/30 bg-bloom-500/10">
+          <ShieldCheck className="h-7 w-7 text-bloom-200" />
         </div>
       </div>
       <p className="text-sm text-slate-400">Loading secure session…</p>
@@ -105,14 +105,14 @@ export function StatTile({
   accent?: 'violet' | 'mint' | 'sky' | 'amber' | 'rose'
 }) {
   const accents: Record<string, string> = {
-    violet: 'from-violet-500/20 text-violet-300',
-    mint: 'from-mint-500/20 text-mint-400',
-    sky: 'from-sky-500/20 text-sky-400',
-    amber: 'from-amber-500/20 text-amber-400',
-    rose: 'from-rose-500/20 text-rose-400',
+    violet: 'from-bloom-500/25 text-bloom-200',
+    mint: 'from-mint-500/20 text-mint-300',
+    sky: 'from-ice-500/20 text-ice-300',
+    amber: 'from-amber-500/20 text-amber-300',
+    rose: 'from-rose-500/20 text-rose-300',
   }
   return (
-    <div className="panel-tight group relative overflow-hidden p-4 transition-colors hover:border-white/12">
+    <div className="panel-tight group relative overflow-hidden p-4 transition-colors hover:border-white/[0.12]">
       <div className={`pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-gradient-to-br ${accents[accent]} to-transparent blur-2xl`} />
       <div className="flex items-center justify-between">
         <p className="label">{label}</p>
@@ -151,7 +151,7 @@ export function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-40 ${
-          checked ? 'border-violet-400/50 bg-violet-500' : 'border-white/15 bg-ink-700'
+          checked ? 'border-bloom-400/50 bg-bloom-500' : 'border-white/[0.15] bg-ink-700'
         }`}
       >
         <motion.span

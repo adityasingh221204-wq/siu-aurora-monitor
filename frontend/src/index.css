@@ -5,7 +5,10 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --ring: 124 58 237;
+    --ring: 240 80 159;
+    --bloom: 255 122 182;
+    --iris: 139 92 246;
+    --ice: 102 228 255;
   }
 
   html,
@@ -15,24 +18,25 @@
   }
 
   body {
-    @apply bg-ink-900 font-sans text-slate-200 antialiased;
+    @apply bg-ink-950 font-sans text-slate-200 antialiased;
     background-image:
-      radial-gradient(1100px 620px at 8% -12%, rgba(124, 58, 237, 0.22), transparent 62%),
-      radial-gradient(900px 520px at 96% 2%, rgba(14, 165, 233, 0.13), transparent 58%),
-      radial-gradient(800px 560px at 46% 112%, rgba(16, 201, 155, 0.1), transparent 62%);
+      radial-gradient(1200px 760px at 8% -14%, rgba(240, 80, 159, 0.3), transparent 62%),
+      radial-gradient(920px 620px at 96% -8%, rgba(102, 228, 255, 0.15), transparent 60%),
+      radial-gradient(1080px 820px at 50% 116%, rgba(139, 92, 246, 0.34), transparent 66%),
+      linear-gradient(180deg, #0b0418 0%, #05020c 52%, #0a0418 100%);
     background-attachment: fixed;
     -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    background: rgba(124, 58, 237, 0.35);
+    background: rgba(240, 80, 159, 0.38);
     color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid rgb(144 97 255);
+    outline: 2px solid rgb(255 122 182);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
 
   h1,
@@ -40,6 +44,7 @@
   h3,
   h4 {
     @apply font-display tracking-tight text-white;
+    text-wrap: balance;
   }
 
   ::-webkit-scrollbar {
@@ -50,29 +55,62 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(124, 58, 237, 0.25);
+    background: linear-gradient(180deg, rgba(240, 80, 159, 0.45), rgba(139, 92, 246, 0.4));
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(124, 58, 237, 0.45);
+    background: linear-gradient(180deg, rgba(255, 122, 182, 0.7), rgba(167, 139, 250, 0.65));
   }
 }
 
 @layer components {
+  /* Glass slab with a lit gradient rim — the core surface of the aurora theme. */
   .panel {
-    @apply relative rounded-3xl border border-white/[0.06] bg-ink-850/80 shadow-panel backdrop-blur-xl;
+    @apply relative rounded-[28px] border border-white/[0.09] bg-white/[0.035] shadow-panel backdrop-blur-2xl;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      142deg,
+      rgba(255, 122, 182, 0.5),
+      rgba(139, 92, 246, 0.24) 42%,
+      rgba(255, 255, 255, 0.02) 72%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.09), transparent 60%);
+    pointer-events: none;
   }
 
   .panel-tight {
-    @apply relative rounded-2xl border border-white/[0.06] bg-ink-800/70;
+    @apply relative rounded-2xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl;
   }
 
   .panel-hover {
-    @apply transition-all duration-300 hover:border-violet-400/30 hover:bg-ink-800/90;
+    @apply transition-all duration-300 hover:border-bloom-400/35 hover:bg-white/[0.06];
   }
 
   .label {
-    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500;
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400/80;
   }
 
   .value {
@@ -80,27 +118,31 @@
   }
 
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-violet-sheen text-white shadow-[0_14px_36px_-18px_rgba(124,58,237,0.95)] hover:brightness-110 active:translate-y-px;
+    @apply btn bg-bloom-sheen text-white shadow-[0_20px_50px_-20px_rgba(240,80,159,0.95)] hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0;
   }
 
   .btn-ghost {
-    @apply btn border border-white/10 bg-white/[0.03] text-slate-200 hover:border-white/20 hover:bg-white/[0.07];
+    @apply btn border border-white/[0.12] bg-white/[0.05] text-slate-100 backdrop-blur-xl hover:border-bloom-300/40 hover:bg-white/[0.09];
   }
 
   .btn-danger {
-    @apply btn border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20;
+    @apply btn border border-rose-500/30 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20;
   }
 
   .field {
-    @apply w-full rounded-xl border border-white/10 bg-ink-900/70 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 transition focus:border-violet-400/60 focus:bg-ink-900 focus:outline-none;
+    @apply w-full rounded-2xl border border-white/[0.12] bg-ink-900/70 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition focus:border-bloom-400/70 focus:bg-ink-900/90 focus:shadow-[0_0_0_4px_rgba(240,80,159,0.14)] focus:outline-none;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-wide;
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-wide backdrop-blur-xl;
+  }
+
+  .nav-pill {
+    @apply rounded-full border border-white/10 bg-white/[0.045] backdrop-blur-2xl;
   }
 }
 
@@ -119,7 +161,65 @@
     padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
   }
   .grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  }
+
+  /* ---- 3D stage primitives ---- */
+  .scene {
+    perspective: 1400px;
+    perspective-origin: 50% 42%;
+  }
+  .scene-near {
+    perspective: 900px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+  .layer-1 {
+    transform: translateZ(28px);
+  }
+  .layer-2 {
+    transform: translateZ(58px);
+  }
+  .layer-3 {
+    transform: translateZ(92px);
+  }
+
+  .text-bloom {
+    background: linear-gradient(96deg, #ffeaf4 0%, #ff7ab6 34%, #c084fc 66%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .halo {
+    @apply pointer-events-none absolute rounded-full blur-3xl;
+  }
+
+  /* Curved neon arc, as in the reference artwork. */
+  .arc-ring {
+    @apply pointer-events-none absolute rounded-full border;
+    border-color: rgba(255, 122, 182, 0.22);
+    box-shadow:
+      0 0 80px rgba(240, 80, 159, 0.28),
+      inset 0 0 90px rgba(139, 92, 246, 0.22);
+  }
+
+  .glow-line {
+    background: linear-gradient(90deg, transparent, rgba(255, 122, 182, 0.7), transparent);
+  }
+
+  .sheen {
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.22) 45%,
+      transparent 70%
+    );
+    background-size: 220% 100%;
   }
 }
 

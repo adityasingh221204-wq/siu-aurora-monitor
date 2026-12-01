@@ -65,7 +65,7 @@ export default function HistoryPage() {
           <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-white/[0.08]">
             {items.map((item, index) => (
               <li key={`${item.type}-${item.id ?? index}`} className="relative pl-6">
-                <span className="absolute left-0 top-2 grid h-3.5 w-3.5 place-items-center rounded-full border border-white/15 bg-ink-850">
+                <span className="absolute left-0 top-2 grid h-3.5 w-3.5 place-items-center rounded-full border border-white/[0.15] bg-ink-850">
                   <span className={`h-1.5 w-1.5 rounded-full ${dotFor(item)}`} />
                 </span>
                 <HistoryRow item={item} />
