@@ -122,11 +122,20 @@ class Settings(BaseSettings):
     @field_validator("app_origin")
     @classmethod
     def _strip_origin(cls, value: str) -> str:
-        return value.rstrip("/")
+        cleaned = value.strip().rstrip("/")
+        # Accept a bare hostname (e.g. a host-provided "app.onrender.com"); a
+        # public origin is always served over HTTPS.
+        if cleaned and "://" not in cleaned:
+            cleaned = f"https://{cleaned}"
+        return cleaned
 
     @property
     def origin_list(self) -> list[str]:
-        return [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
+        configured = [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
+        # The public origin is always trusted, so a deployment only needs
+        # APP_ORIGIN set; ALLOWED_ORIGINS stays optional for extra hosts.
+        values = [self.app_origin.rstrip("/"), *configured]
+        return list(dict.fromkeys(value for value in values if value))
 
     @property
     def is_production(self) -> bool:

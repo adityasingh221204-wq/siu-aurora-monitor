@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from fastapi import Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
@@ -34,12 +35,42 @@ def enforce_rate_limit(request: Request, bucket: str, limit: int) -> None:
         )
 
 
+def _netloc(value: str) -> str:
+    """Host[:port] of a URL or origin, lower-cased. Empty when unparseable."""
+    candidate = value.strip()
+    if not candidate:
+        return ""
+    if "://" not in candidate:
+        candidate = f"https://{candidate}"
+    try:
+        return urlsplit(candidate).netloc.lower()
+    except ValueError:
+        return ""
+
+
 def same_origin(request: Request) -> bool:
-    """Reject state-changing requests from foreign origins (defence in depth)."""
+    """Reject state-changing requests from foreign origins (defence in depth).
+
+    A request is same-origin when its Origin/Referer netloc equals the Host the
+    browser actually addressed, or when it matches the configured allowlist. The
+    Host comparison keeps deployments working when the public hostname is only
+    known after the first boot, without weakening the check: a browser cannot
+    forge Host, and a foreign page can only claim its own origin.
+    """
     origin = request.headers.get("origin") or request.headers.get("referer")
     if not origin:
         return True  # non-browser clients still need CSRF + auth
-    return any(origin.rstrip("/").startswith(allowed) for allowed in settings.origin_list)
+
+    normalised = origin.strip().rstrip("/")
+    for allowed in settings.origin_list:
+        # Boundary match: "https://app.example" must not accept
+        # "https://app.example.evil.com".
+        if normalised == allowed or normalised.startswith(f"{allowed}/"):
+            return True
+
+    origin_host = _netloc(normalised)
+    request_host = (request.headers.get("host") or "").strip().lower()
+    return bool(origin_host and request_host and origin_host == request_host)
 
 
 def require_csrf(request: Request) -> None:

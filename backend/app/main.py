@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import auth, notifications, release, results, student, system, ws
 from app.config import settings
@@ -39,6 +40,12 @@ async def lifespan(app: FastAPI):
     logger.info("database check ok=%s dialect=%s", db_ok, "sqlite" if "sqlite" in settings.database_url else "postgresql")
     if not db_ok:
         logger.warning("database not reachable at startup: %s", db_error)
+    if settings.is_production and ("localhost" in settings.app_origin or "127.0.0.1" in settings.app_origin):
+        logger.warning(
+            "APP_ORIGIN still points at %s; set it to the public https origin so "
+            "cookies, push links and CORS target the deployed host",
+            settings.app_origin,
+        )
     if settings.monitor_enabled and db_ok:
         await scheduler.start()
     else:
@@ -46,6 +53,23 @@ async def lifespan(app: FastAPI):
     yield
     await scheduler.stop()
     logger.info("application shutdown complete")
+
+
+class SPAStaticFiles(StaticFiles):
+    """Serve the built SPA, falling back to index.html for client-side routes.
+
+    Without this a page reload on /dashboard or /history would 404 on the
+    deployed host. API paths are never rewritten, so unknown endpoints still
+    return a real 404 instead of the HTML shell.
+    """
+
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code == 404 and not scope.get("path", "").startswith("/api/"):
+                return await super().get_response("index.html", scope)
+            raise
 
 
 def create_app() -> FastAPI:
@@ -112,7 +136,7 @@ def create_app() -> FastAPI:
 
     dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
     if dist.is_dir():
-        app.mount("/", StaticFiles(directory=str(dist), html=True), name="frontend")
+        app.mount("/", SPAStaticFiles(directory=str(dist), html=True), name="frontend")
         logger.info("serving built frontend from %s", dist)
 
     return app

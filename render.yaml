@@ -6,9 +6,18 @@ services:
     name: siu-result-monitor
     runtime: docker
     dockerfilePath: ./Dockerfile
+    # "starter" (paid) keeps the container running; Render's free plan spins a
+    # web service down after 15 minutes of inactivity, which would stop the
+    # monitoring worker and is why this service must not be free-tier.
     plan: starter
     healthCheckPath: /api/health
     autoDeploy: true
+    # Result documents are written to disk, so a persistent volume is required;
+    # without it they would disappear on every deploy.
+    disk:
+      name: siu-storage
+      mountPath: /app/backend/storage
+      sizeGB: 1
     envVars:
       - key: ENVIRONMENT
         value: production
@@ -16,9 +25,11 @@ services:
         fromDatabase:
           name: siu-monitor-db
           property: connectionString
+      # Public https origin of this service, e.g. https://siu-monitor.onrender.com
+      # (or just the bare hostname). Cookies, push payloads and CORS use it.
+      # Cross-origin protection also accepts the request's own Host, so the app
+      # works before this is filled in.
       - key: APP_ORIGIN
-        sync: false
-      - key: ALLOWED_ORIGINS
         sync: false
       - key: SECRET_KEY
         generateValue: true
