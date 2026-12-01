@@ -83,6 +83,11 @@ export const api = {
     login: (password: string) =>
       request<{ user: UserView }>('/api/auth/login', { method: 'POST', body: JSON.stringify({ password }) }),
     logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
+    resetPassword: (body: { setup_token: string; password: string }) =>
+      request<{ ok: boolean; message: string }>('/api/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
   },
   config: {
     get: () => request<ConfigResponse>('/api/config'),

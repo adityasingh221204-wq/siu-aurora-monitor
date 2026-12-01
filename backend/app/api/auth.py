@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hmac
+
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 
@@ -15,7 +17,7 @@ from app.api.deps import (
     set_session_cookies,
     user_from_cookie,
 )
-from app.api.schemas import LoginRequest, SetupRequest
+from app.api.schemas import LoginRequest, ResetPasswordRequest, SetupRequest
 from app.config import settings
 from app.models import MonitoringConfig, PortalStateRecord, StudentConfig, User
 from app.security import (
@@ -133,6 +135,51 @@ def login(payload: LoginRequest, request: Request, response: Response, db: DbSes
     token = create_session_token(user.id, user.session_version)
     set_session_cookies(response, token, new_csrf_token())
     return {"user": serializers.user_public(user)}
+
+
+@router.post("/reset-password")
+def reset_password(
+    payload: ResetPasswordRequest, request: Request, response: Response, db: DbSession
+) -> dict:
+    """Set a new owner password using the server-side setup token.
+
+    This is the recovery path for a forgotten password: the token lives only in
+    the deployment's environment, so knowing it already grants onboarding-level
+    trust. Every existing session is invalidated by bumping ``session_version``.
+    """
+    enforce_rate_limit(request, "reset-password", 5)
+    if not same_origin(request):
+        raise HTTPException(status_code=403, detail="Cross-origin request rejected")
+    if not settings.setup_token:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="SETUP_TOKEN is not configured on the server; password reset is disabled.",
+        )
+
+    user = db.scalar(select(User).limit(1))
+    if user is None:
+        raise HTTPException(status_code=409, detail="Application is not initialised")
+
+    if not hmac.compare_digest(payload.setup_token, settings.setup_token):
+        audit.record(
+            db, "password_reset_failed", user_id=user.id, actor="owner", ip=client_ip(request)
+        )
+        db.commit()
+        raise HTTPException(status_code=403, detail="Invalid setup token")
+
+    problems = validate_password_strength(payload.password)
+    if problems:
+        raise HTTPException(status_code=422, detail=" ".join(problems))
+
+    user.password_hash = hash_password(payload.password)
+    user.session_version += 1
+    user.failed_login_count = 0
+    user.locked_until = None
+    audit.record(db, "password_reset", user_id=user.id, actor="owner", ip=client_ip(request))
+    db.commit()
+
+    clear_session_cookies(response)
+    return {"ok": True, "message": "Password updated. All existing sessions were signed out."}
 
 
 @router.post("/logout")

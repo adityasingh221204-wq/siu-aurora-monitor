@@ -38,6 +38,14 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=256)
 
 
+class ResetPasswordRequest(BaseModel):
+    """Owner-initiated reset. Authorised by the server-side setup token, never
+    by anything a browser can mint."""
+
+    setup_token: str = Field(min_length=1, max_length=256)
+    password: str = Field(min_length=12, max_length=256)
+
+
 class StudentConfigUpdate(BaseModel):
     prn: str | None = Field(default=None, max_length=20)
     seat_number: str | None = Field(default=None, max_length=20)
